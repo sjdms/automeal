@@ -7,8 +7,7 @@ async fn authenticate_and_print_reserved_meals() {
 
 	let mut client = WebetuClient::new(username, password)
 		.await
-		.expect("create Webetu client")
-		.with_wilaya(16);
+		.expect("create Webetu client");
 	client.login().await.expect("authenticate with Webetu");
 
 	let reservations = client

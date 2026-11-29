@@ -18,9 +18,6 @@ pub(crate) struct LoginResponse {
     /// Empty string when unknown.
     #[serde(default)]
     pub wilaya: String,
-
-    #[serde(flatten)]
-    pub unknown_fields: HashMap<String, serde_json::Value>,
 }
 
 /// Response of `GET {progres}/configuration`.

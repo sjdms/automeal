@@ -8,5 +8,9 @@ reqwest = { version = "0.13.5", features = ["json", "query"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+hmac = "0.13"
+sha2 = "0.11"
+hex = "0.4"
+uuid = { version = "1", features = ["v4"] }
 chrono = { version = "0.4", features = ["serde"] }
 thiserror = "2"

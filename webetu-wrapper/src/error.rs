@@ -19,6 +19,21 @@ pub enum WebetuError {
     #[error("Unexpected value in server response: {0}")]
     InvalidResponse(String),
 
+    #[error("Server returned {status}: {body}")]
+    Api {
+        status: reqwest::StatusCode,
+        body: String,
+    },
+
+    #[error("Reservation rejected: {0}")]
+    Rejected(String),
+
+    #[error("Invalid request: {0}")]
+    InvalidRequest(String),
+
+    #[error("Failed to serialize request body: {0}")]
+    Serialization(#[from] serde_json::Error),
+
     #[error("HTTP request failed: {0}")]
     RequestError(#[from] reqwest::Error),
 }
