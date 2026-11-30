@@ -13,7 +13,7 @@ Set your weekly meal plan once. The daemon periodically checks your upcoming res
 >
 > The software is provided **as-is**, without warranties or guarantees of availability, correctness, security, or fitness for a particular purpose. APIs and service behavior may change without notice. Use it only in environments and for purposes you are authorized to use. The authors are not responsible for misuse, unauthorized access, service disruption, account consequences, data loss, or other damages arising from its use.
 >
-> This notice is a project-use warning, not a substitute for legal advice. If you believe this repository contains material that should not be published, please contact the maintainer so it can be reviewed.
+> This notice is a project-use warning, not a substitute for legal advice. If you (a maintainer / developer / administrator of/over any of the services mentioned here) believe this repository contains material that should not be published, please contact me at ``me@sajed.dev``.
 
 > **Want the story behind the project?** I wrote about the API investigation, reverse-engineering the Android app's request signing, and building the Rust tools in [Never Miss a Meal Again](https://blog.sajed.dev/progres).
 
