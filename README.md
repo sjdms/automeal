@@ -96,15 +96,6 @@ Log in once:
 ```sh
 webetu login <student-number> <password>
 ```
-
-The CLI stores the username, password, and session in:
-
-```text
-~/.config/webetu/config.json
-```
-
-On Unix, the file is created with mode `0600`. The password and access token are stored as **plain text**, however, so protect your home directory and your backups accordingly. A system keyring would be preferable for stronger credential storage.
-
 Later commands reuse the saved token while it is valid and log in again when it expires. To force a fresh login:
 
 ```sh
