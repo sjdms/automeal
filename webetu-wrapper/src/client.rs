@@ -1,7 +1,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use chrono::{DateTime, Utc};
-use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, USER_AGENT};
+use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HeaderMap, HeaderValue, USER_AGENT};
 use serde::{Deserialize, Serialize};
 
 use crate::endpoints::food_services::WebetuFoodServices;
@@ -109,12 +109,18 @@ impl WebetuBaseUrls {
 }
 
 const CONFIGURATION_URL: &str = "https://api-webetu.mesrs.dz/api/infos/configuration";
+pub(crate) const USER_AGENT_VALUE: &str = "okhttp/4.12.0";
 
 impl WebetuClient {
     pub async fn new(username: impl Into<String>, password: impl Into<String>) -> Result<Self> {
-        let client = reqwest::Client::new();
+        let mut default_headers = HeaderMap::new();
+        default_headers.insert(USER_AGENT, HeaderValue::from_static(USER_AGENT_VALUE));
 
-        let base_urls = Self::get_base_urls().await?;
+        let client = reqwest::Client::builder()
+            .default_headers(default_headers)
+            .build()?;
+
+        let base_urls = Self::get_base_urls(&client).await?;
 
         Ok(WebetuClient {
             client,
@@ -126,8 +132,10 @@ impl WebetuClient {
         })
     }
 
-    pub async fn get_base_urls() -> Result<WebetuBaseUrls> {
-        let config: ConfigurationResponse = reqwest::get(CONFIGURATION_URL)
+    pub async fn get_base_urls(client: &reqwest::Client) -> Result<WebetuBaseUrls> {
+        let config: ConfigurationResponse = client
+            .get(CONFIGURATION_URL)
+            .send()
             .await?
             .error_for_status()?
             .json()
@@ -286,7 +294,8 @@ impl WebetuClient {
                 .post("https://gs-api.onou.dz/api/loginpwebetu")
                 .header(AUTHORIZATION, token),
             json = body
-        ).unwrap()
+        )
+        .unwrap()
         .send()
         .await?;
 
