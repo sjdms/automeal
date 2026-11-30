@@ -4,6 +4,17 @@
 
 Set your weekly meal plan once. The daemon periodically checks your upcoming reservations and books any scheduled meals that are missing, so you don't have to remember to open the Progres app every few days.
 
+> [!CAUTION]
+> **Proof of concept only — no redistribution or encouragement of private signing keys.**
+>
+> This project is an independent proof of concept created for educational, interoperability, and research purposes. It does **not** distribute, publish, or endorse the redistribution of private signing keys, confidential credentials, access tokens, or other secrets belonging to the service provider or its applications. Any signing material discussed during the development or reverse-engineering process is not intended to be copied into, shared through, or distributed with this repository.
+>
+> This project does not encourage users to extract, disclose, share, or misuse private keys or credentials, bypass access controls, impersonate other users, or make unauthorized requests. Do not use it to access accounts, data, or services without permission. You are responsible for protecting your own credentials, complying with applicable laws and the service's terms, and obtaining authorization before testing or interacting with systems you do not own or administer.
+>
+> The software is provided **as-is**, without warranties or guarantees of availability, correctness, security, or fitness for a particular purpose. APIs and service behavior may change without notice. Use it only in environments and for purposes you are authorized to use. The authors are not responsible for misuse, unauthorized access, service disruption, account consequences, data loss, or other damages arising from its use.
+>
+> This notice is a project-use warning, not a substitute for legal advice. If you believe this repository contains material that should not be published, please contact the maintainer so it can be reviewed.
+
 > **Want the story behind the project?** I wrote about the API investigation, reverse-engineering the Android app's request signing, and building the Rust tools in [Never Miss a Meal Again](https://blog.sajed.dev/progres).
 
 ## What it does
