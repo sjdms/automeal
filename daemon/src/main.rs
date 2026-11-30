@@ -1,31 +1,61 @@
 mod cycle;
 mod install;
+mod retry;
 mod schedule;
+
+use std::io::IsTerminal;
 
 use anyhow::{Result, bail};
 use chrono::Weekday;
-use clap::{Args, Parser, Subcommand};
+use clap::builder::styling::{AnsiColor, Styles};
+use clap::{Args, Parser, Subcommand, ValueEnum};
+use colored::Colorize;
 use schedule::{DayPlan, Resto, Schedule, WEEK, day_key, match_depot, parse_days};
 use webetu_wrapper::prelude::{Depot, MealType};
+
+const STYLES: Styles = Styles::styled()
+    .header(AnsiColor::Yellow.on_default().bold())
+    .usage(AnsiColor::Yellow.on_default().bold())
+    .literal(AnsiColor::Green.on_default().bold())
+    .placeholder(AnsiColor::Cyan.on_default())
+    .error(AnsiColor::Red.on_default().bold())
+    .valid(AnsiColor::Green.on_default())
+    .invalid(AnsiColor::Yellow.on_default());
 
 #[derive(Parser)]
 #[command(
     name = "webetud",
     version,
+    styles = STYLES,
     about = "Keeps your upcoming meals reserved according to a weekly schedule",
     long_about = "Keeps your upcoming meals reserved according to a weekly schedule.\n\n\
         Log in first with `webetu login <user> <pass>`. The daemon checks right when it \
-        starts (once per logon) and then every 12 hours: for tomorrow and the next two days \
-        it reserves every scheduled meal you do not have yet."
+        starts (once per logon), every time the computer wakes up from suspend, and then every \
+        12 hours: for tomorrow and the next two days it reserves every scheduled meal you do not \
+        have yet.\n\n\
+        Failed checks are retried: every 5 minutes for as long as there is no internet \
+        connection, and every 15 minutes (3 retries) when the server refuses."
 )]
 struct Cli {
+    /// When to use colors
+    #[arg(long, value_enum, default_value = "auto", global = true)]
+    color: ColorMode,
+
     #[command(subcommand)]
     command: Command,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+enum ColorMode {
+    Auto,
+    Always,
+    Never,
+}
+
 #[derive(Subcommand)]
 enum Command {
-    /// Run the daemon in the foreground: check now, then every 12 hours
+    /// Run the daemon in the foreground: check now, after every wake-up from
+    /// suspend, then every 12 hours
     Run(RunArgs),
 
     /// Do a single check and exit
@@ -111,6 +141,18 @@ struct SettingsArgs {
 async fn main() {
     let cli = Cli::parse();
 
+    match cli.color {
+        ColorMode::Always => colored::control::set_override(true),
+        ColorMode::Never => colored::control::set_override(false),
+        // Otherwise `colored` follows NO_COLOR / CLICOLOR. Also no colors when the
+        // output is piped, which keeps the journal under systemd clean.
+        ColorMode::Auto => {
+            if !std::io::stdout().is_terminal() {
+                colored::control::set_override(false);
+            }
+        }
+    }
+
     let result = match cli.command {
         Command::Run(args) => cycle::run_loop(args.dry_run).await,
         Command::Once(args) => cycle::check(args.dry_run).await,
@@ -120,7 +162,7 @@ async fn main() {
     };
 
     if let Err(error) = result {
-        eprintln!("error: {error:#}");
+        eprintln!("{} {error:#}", "error:".red().bold());
         std::process::exit(1);
     }
 }
@@ -134,33 +176,52 @@ async fn schedule_command(command: ScheduleCommand) -> Result<()> {
     }
 }
 
+fn pad(text: &str, width: usize) -> String {
+    format!("{text:<width$}")
+}
+
+/// A schedule cell: residence in cyan, ids in yellow, nothing dimmed.
+fn cell(resto: &Option<Resto>, width: usize) -> String {
+    match resto {
+        Some(Resto::Residence) => pad("residence", width).cyan().to_string(),
+        Some(Resto::Id(id)) => pad(&id.to_string(), width).yellow().to_string(),
+        None => pad("-", width).dimmed().to_string(),
+    }
+}
+
 fn show() -> Result<()> {
     let schedule = Schedule::load()?;
-    println!("File: {}", Schedule::path()?.display());
+    println!("{} {}", "File:".dimmed(), Schedule::path()?.display());
     println!(
         "Keeps the next {} day(s) reserved, checked every {} hour(s).\n",
-        schedule.days_ahead, schedule.interval_hours
+        schedule.days_ahead.to_string().bold(),
+        schedule.interval_hours.to_string().bold()
     );
 
-    let cell = |resto: &Option<Resto>| match resto {
-        Some(resto) => resto.to_string(),
-        None => "-".to_owned(),
-    };
-
-    println!("{:<10} {:<12} {:<12} {:<12}", "", "BREAKFAST", "LUNCH", "DINNER");
+    println!(
+        "{} {} {} {}",
+        pad("", 10),
+        pad("BREAKFAST", 12).yellow().bold(),
+        pad("LUNCH", 12).cyan().bold(),
+        pad("DINNER", 12).magenta().bold()
+    );
     let empty = DayPlan::default();
     for day in WEEK {
         let plan = schedule.day(day).unwrap_or(&empty);
         println!(
-            "{:<10} {:<12} {:<12} {:<12}",
-            capitalize(day_key(day)),
-            cell(&plan.breakfast),
-            cell(&plan.lunch),
-            cell(&plan.dinner)
+            "{} {} {} {}",
+            pad(&capitalize(day_key(day)), 10).bold(),
+            cell(&plan.breakfast, 12),
+            cell(&plan.lunch, 12),
+            cell(&plan.dinner, 12)
         );
     }
     if schedule.is_empty() {
-        println!("\nThe schedule is empty. Example: webetud schedule set all -a residence");
+        println!(
+            "\n{} {}",
+            "The schedule is empty.".yellow(),
+            "Example: webetud schedule set all -a residence".dimmed()
+        );
     }
     Ok(())
 }
@@ -210,7 +271,7 @@ async fn set(args: SetArgs) -> Result<()> {
     schedule.tidy();
     schedule.save()?;
 
-    println!("Saved to {}\n", Schedule::path()?.display());
+    println!("{} {}\n", "Saved to".green().bold(), Schedule::path()?.display());
     show()
 }
 

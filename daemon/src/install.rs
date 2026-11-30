@@ -3,6 +3,7 @@ use std::io::ErrorKind;
 use std::process::Command;
 
 use anyhow::{Context, Result, bail};
+use colored::Colorize;
 
 const UNIT: &str = "webetud.service";
 
@@ -27,13 +28,15 @@ fn systemctl(args: &[&str]) -> Result<()> {
 }
 
 /// Installs and starts a systemd *user* service: it starts at login, checks
-/// immediately, then every 12 hours (`webetud run`).
+/// immediately, after every wake-up from suspend, then every 12 hours
+/// (`webetud run`).
 pub fn install() -> Result<()> {
     let exe = std::env::current_exe().context("finding the webetud binary")?;
     if exe.components().any(|c| c.as_os_str() == "target") {
         eprintln!(
-            "warning: {} is inside a build directory; `cargo install --path webetu-daemon` first \
+            "{} {} is inside a build directory; `cargo install --path webetu-daemon` first \
              if you want a stable location",
+            "warning:".yellow().bold(),
             exe.display()
         );
     }
@@ -59,8 +62,16 @@ pub fn install() -> Result<()> {
     systemctl(&["daemon-reload"])?;
     systemctl(&["enable", "--now", UNIT])?;
 
-    println!("Installed {} and started it.", path.display());
-    println!("Logs: journalctl --user -u {UNIT} -f");
+    println!(
+        "{} {} and started it.",
+        "Installed".green().bold(),
+        path.display()
+    );
+    println!(
+        "{} {}",
+        "Logs:".dimmed(),
+        format!("journalctl --user -u {UNIT} -f").cyan()
+    );
     Ok(())
 }
 
@@ -69,8 +80,8 @@ pub fn uninstall() -> Result<()> {
 
     let path = unit_path()?;
     match fs::remove_file(&path) {
-        Ok(()) => println!("Removed {}", path.display()),
-        Err(error) if error.kind() == ErrorKind::NotFound => println!("Not installed."),
+        Ok(()) => println!("{} {}", "Removed".green().bold(), path.display()),
+        Err(error) if error.kind() == ErrorKind::NotFound => println!("{}", "Not installed.".yellow()),
         Err(error) => return Err(error).with_context(|| format!("deleting {}", path.display())),
     }
     let _ = systemctl(&["daemon-reload"]);
