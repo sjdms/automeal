@@ -13,7 +13,7 @@ Set your weekly meal plan once. The daemon periodically checks your upcoming res
 >
 > The software is provided **as-is**, without warranties or guarantees of availability, correctness, security, or fitness for a particular purpose. APIs and service behavior may change without notice. Use it only in environments and for purposes you are authorized to use. The authors are not responsible for misuse, unauthorized access, service disruption, account consequences, data loss, or other damages arising from its use.
 >
-> This notice is a project-use warning, not a substitute for legal advice. If you (a maintainer / developer / administrator of/over any of the services mentioned here) believe this repository contains material that should not be published, please contact me at ``me@sajed.dev``.
+> This notice is a project-use warning, not a substitute for legal advice. If you (a maintainer / developer / administrator of/over any of the services mentioned here / or in the blog) believe this repository contains material that should not be published, please contact the author at ``me@sajed.dev``.
 
 > **Want the story behind the project?** I wrote about the API investigation, reverse-engineering the Android app's request signing, and building the Rust tools in [Never Miss a Meal Again](https://blog.sajed.dev/progres).
 
@@ -159,7 +159,7 @@ webetu reserve --from 2026-12-01 --to 2026-12-07 --resto 183
 webetu reserve --from 2026-12-01 --to 2026-12-07 --resto 183 --dry-run
 ```
 
-`--date` accepts `YYYY-MM-DD`, `today`, or `tomorrow`; multiple dates can be comma-separated. `--from` and `--to` define an inclusive range. The default restaurant is your residence restaurant, and the default meal selection is `all`, which skips meals that the selected restaurant does not serve. Explicitly requested meals that the restaurant does not serve are reported as an error.
+`--date` accepts `YYYY-MM-DD`, `today`, or `tomorrow`; multiple dates can be comma-separated. `--from` and `--to` define an inclusive range. The default restaurant is your residence's, and the default meal selection is `all`, which skips meals that the selected restaurant does not serve. Explicitly requested meals that the restaurant does not serve are reported as an error.
 
 ### Cancel reservations
 
@@ -167,14 +167,14 @@ webetu reserve --from 2026-12-01 --to 2026-12-07 --resto 183 --dry-run
 # Cancel by reservation ID (IDs are shown by `webetu meals`).
 webetu cancel 76711790 76711937
 
-# Cancel cancellable reservations for a date and meal; asks before proceeding.
+# Cancel reservations - if possible - for a date and meal; asks before proceeding.
 webetu cancel --date 2026-12-01 --meal dinner
 
 # Skip the confirmation prompt.
 webetu cancel --date 2026-12-01 --meal dinner --yes
 ```
 
-Only reservations the service marks as cancellable can be cancelled.
+Only those the service marks as cancellable can be cancelled.
 
 ### Output language and colors
 
@@ -274,7 +274,7 @@ Stop and remove the service with:
 webetud uninstall
 ```
 
-If you build the project locally, install the daemon in a stable location before running `webetud install`; the installer warns when the executable is inside a Cargo `target` directory.
+If you build the project locally, install the daemon in a stable location before running `webetud install`.
 
 ## Development
 
@@ -296,10 +296,9 @@ WEBETU_SIGNING_KEY='<your ONOU signing key>' \
 ## Security and limitations
 
 - This is an **unofficial client** for services that AutoMeal does not control. It may stop working if the APIs, mobile client, or signing rules change.
-- The ONOU signing key is supplied through an environment variable and is not committed here. The key used by the official mobile client is embedded in a distributed application, so the signature should not be treated as a strong client-authentication boundary.
+- The ONOU signing key is supplied through an environment variable and is not committed here. The key used by the official mobile client is embedded in the distributed Progres WebETU application.
 - Saved usernames, passwords, and access tokens are stored in plain-text JSON. Unix file permissions are restricted to the owner, but this is not equivalent to encrypted credential storage.
 - The ONOU API may include account tokens in request parameters or bodies. Avoid sharing unredacted HTTP captures, logs, config files, or screenshots.
-- The daemon is designed to avoid duplicate reservations for the same date and meal. It does not guarantee that the service will accept every reservation; individual meals can be refused, and outcomes are logged.
 - Check the output of `webetud once --dry-run` and verify your weekly schedule before enabling automatic reservations.
 
 Use the tools only with your own account, keep request volume reasonable, and respect the service's rules.
