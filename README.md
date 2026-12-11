@@ -15,7 +15,7 @@ Set your weekly meal plan once. The daemon periodically checks your upcoming res
 >
 > This notice is a project-use warning, not a substitute for legal advice. If you (a maintainer / developer / administrator of/over any of the services mentioned here / or in the blog) believe this repository contains material that should not be published, please contact the author at ``me@sajed.dev``.
 
-> **Want the story behind the project?** I wrote about the API investigation, reverse-engineering the Android app's request signing, and building the Rust tools in [Never Miss a Meal Again](https://blog.sajed.dev/progres).
+> **Want the story behind the project?** I wrote about the API investigation, reverse-engineering the Android app's request signing, and building the Rust tools in [Never Miss a Meal Again](https://blog.sajed.dev/post/automeal).
 
 ## What it does
 
@@ -53,7 +53,7 @@ ONOU requests also require three signing headers:
 
 The request body is serialized before signing, and the exact serialized body is sent. For a request without a body, the body component is empty, so the signed message ends with the final `|`. The current implementation reads the signing key from `WEBETU_SIGNING_KEY`; the key is intentionally not included in this repository.
 
-The signing implementation was reconstructed from the Android client and checked against captured request/signature test vectors. The [blog post](https://blog.sajed.dev/progres) describes that investigation in more detail.
+The signing implementation was reconstructed from the Android client and checked against captured request/signature test vectors. The [blog post](https://blog.sajed.dev/post/automeal) describes that investigation in more detail.
 
 ## Requirements
 
@@ -309,7 +309,7 @@ AutoMeal started as a small answer to a recurring personal problem: I kept forge
 
 For the full technical walkthrough—including traffic inspection, the React Native/Hermes bundle, finding the ONOU HMAC-SHA256 signing routine, and reproducing its signatures—read:
 
-**[Never Miss a Meal Again: Reverse-Engineering a Student Meal App and Building a Rust Daemon That Books It For Me](https://blog.sajed.dev/progres)**
+**[Never Miss a Meal Again: Reverse-Engineering a Student Meal App and Building a Rust Daemon That Books It For Me](https://blog.sajed.dev/post/automeal)**
 
 ## License
 
